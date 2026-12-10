@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>مدیریت فروشگاه | انسیما</title>
+<link rel="stylesheet" href="/style.css"><script src="/admin/manage.js" defer></script>
+</head>
+<body>
+<div class="topline">مدیریت فروشگاه انسیما</div>
+<main class="wrap admin">
+<header class="admin-heading"><h1>مدیریت انسیما</h1><a href="/">مشاهدهٔ فروشگاه ←</a></header>
+<p id="notice" class="payment-result" role="status" hidden></p>
+<form class="stack-form admin-card" id="login" method="post">
+  <h2>ورود مدیر</h2>
+  <label>کلید مدیریت<input name="key" type="password" dir="ltr" required autocomplete="off"></label>
+  <button class="primary">ورود</button>
+</form>
+<div id="dashboard" hidden>
+  <div class="admin-actions"><button class="add" id="reload">بارگیری دوباره</button><button class="add" id="logout">خروج</button></div>
+  <div class="admin-columns">
+    <section class="admin-card">
+      <form class="stack-form" id="product-form" method="post">
+        <h2 id="editor-title">افزودن محصول</h2>
+        <label>شناسهٔ کالا (SKU)<input name="id" required maxlength="60" pattern="[a-z0-9][a-z0-9_\-]{0,59}" dir="ltr"></label>
+        <label>نام محصول<input name="name" required minlength="2" maxlength="140"></label>
+        <label>توضیحات<textarea name="detail" required minlength="2" maxlength="3000" rows="3"></textarea></label>
+        <label>دسته<select name="category"><option value="rider">برای سوارکار</option><option value="horse">برای اسب</option><option value="care">داروهای اسب</option></select></label>
+        <label>قیمت به تومان<input name="price" type="number" min="100" max="100000000000" required></label>
+        <label>موجودی<input name="stock" type="number" min="0" max="1000000" required></label>
+        <label>نشانی تصویر HTTPS<input name="image" maxlength="1500" dir="ltr" placeholder="https://…" required></label>
+        <label class="check"><input name="active" type="checkbox" checked> نمایش در فروشگاه</label>
+        <div class="admin-actions"><button class="primary">ذخیرهٔ محصول</button><button class="add" type="reset">محصول جدید</button></div>
+      </form>
+    </section>
+    <div class="admin-lists">
+      <section class="admin-card"><h2>محصولات</h2><div id="product-list"></div></section>
+      <section class="admin-card">
+        <h2>ارسال محصول</h2>
+        <form class="stack-form" id="channel-form" method="post">
+          <label>بازار<select name="partner"><option value="torob">ترب</option><option value="snappmarket">اسنپ‌مارکت</option><option value="digikala">دیجی‌کالا</option><option value="basalam">باسلام</option></select></label>
+          <label>محصول<select name="id" required></select></label>
+          <button class="primary">ارسال به رابط بازار</button>
+          <a id="feed-link" href="/api/feeds/torob" target="_blank" rel="noopener">مشاهدهٔ خروجی JSON</a>
+        </form>
+      </section>
+      <section class="admin-card"><h2>آخرین سفارش‌ها</h2><div id="orders"></div></section>
+    </div>
+  </div>
+</div>
+</main>
+</body>
+</html>

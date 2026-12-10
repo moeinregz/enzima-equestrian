@@ -9,3 +9,21 @@ dialog{width:min(470px,calc(100% - 28px));border:1px solid var(--line);padding:2
 @media(max-width:900px){.wrap{width:calc(100% - 52px)}.header nav{gap:17px}.hero{min-height:490px}.category{padding:15px;min-height:200px}.columns{gap:12px}}
 @media(max-width:650px){.wrap{width:calc(100% - 32px)}.header{padding-top:12px;gap:0;grid-template-columns:1fr 1fr}.actions{grid-column:2;grid-row:1}.header nav{grid-column:1/-1;justify-content:space-between;gap:6px;min-height:51px}.header nav a{font-size:12px}.home:after{bottom:-7px}.hero{min-height:470px;background-position:34% center}.hero:before{background:linear-gradient(270deg,#310e19f5 0%,#3f10228f 55%,#28171721 100%)}.hero-copy{padding-bottom:54px}.hero h1{font-size:54px}.hero p{font-size:13px}.hero-caption{font-size:8px;left:16px}.categories,.catalog{padding-block:36px}.columns{grid-template-columns:1fr;gap:14px}.category{min-height:200px}.product img{aspect-ratio:1.28}.footer{padding-block:20px;flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.stack-form{display:grid;gap:12px;margin:12px 0}
+.stack-form label{display:grid;gap:5px;font-weight:600;font-size:14px}
+.stack-form input,.stack-form textarea,.stack-form select{min-width:0;width:100%;padding:8px;font:inherit;border:1px solid #cddfd3;background:white;color:var(--ink)}
+.stack-form .check{display:flex;align-items:center}.stack-form .check input{width:auto}
+.payment-result{background:var(--green-wash);color:var(--forest);padding:12px;margin-block:12px}
+button:disabled{opacity:.55;cursor:default}
+.detail-page{max-width:620px;margin-inline:auto}.detail-page img{object-fit:contain}
+[hidden]{display:none!important}
+.admin{padding-block:26px 52px}
+.admin-heading,.admin-actions,.admin-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.admin-heading{margin-bottom:20px}.admin-heading a,.admin #feed-link{color:var(--green)}
+.admin-columns{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin-top:16px}
+.admin-lists{display:grid;gap:16px;min-width:0}
+.admin-card{padding:18px;border:1px solid #d5e5db;background:var(--green-wash);min-width:0}
+.admin-card h2{font-size:20px;margin-bottom:8px}.admin .stack-form{margin:0}
+.admin #login{max-width:440px}.admin-row,.admin-order{padding:10px 0;border-bottom:1px solid #d5e5db}
+.admin-row span,.admin-order p{overflow-wrap:anywhere}.admin-row button{flex:none}
+@media(max-width:650px){.admin-columns{grid-template-columns:1fr}.admin-heading h1{font-size:23px}}
