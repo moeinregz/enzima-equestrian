@@ -43,11 +43,22 @@ function storyCard(story) {
   return card;
 }
 
-function commentCard({ name, text, createdAt }) {
+const sampleReviews = [
+  { name: 'خرید کلاه سوارکاری', text: 'راهنمای اندازه‌گیری کمک کرد سایز مناسب را انتخاب کنم. بند کلاه هم راحت تنظیم شد.' },
+  { name: 'خرید زین چرمی', text: 'زین با بسته‌بندی محکم رسید. توضیحات محصول دربارهٔ رنگ و جنس چرم دقیق بود.' },
+  { name: 'خرید لوازم نگهداری اسب', text: 'پیش از سفارش دربارهٔ شیوهٔ استفاده سؤال کردم و توضیحات روشنی گرفتم.' }
+];
+
+function commentCard({ name, text, createdAt }, sample = false) {
   const row = element('article', '', 'public-comment');
-  const date = element('time', commentDate.format(new Date(createdAt)));
-  date.dateTime = createdAt;
-  row.append(element('strong', name), element('span', 'خرید تأییدشده', 'verified-purchase'), date, element('p', text));
+  row.append(element('strong', name),
+    element('span', sample ? 'نظر نمونه' : 'خرید تأییدشده', sample ? 'sample-review' : 'verified-purchase'));
+  if (!sample) {
+    const date = element('time', commentDate.format(new Date(createdAt)));
+    date.dateTime = createdAt;
+    row.append(date);
+  }
+  row.append(element('p', text));
   return row;
 }
 
@@ -88,8 +99,9 @@ request('comments').then(({ enabled, canReview, order, comments }) => {
   commentNotice.textContent = reviewOrder ? 'نظر شما پس از بررسی منتشر می‌شود.' : enabled
     ? 'با همان مرورگری که خریدتان را انجام دادید، تا ۹۰ روز پس از پرداخت می‌توانید یک نظر برای آن خرید ثبت کنید.'
     : 'ثبت نظر خریداران در پیش‌نمایش غیرفعال است.';
-  publishedComments.replaceChildren(...(comments.length ? comments.map(commentCard) :
-    [element('p', 'هنوز دیدگاهی منتشر نشده است.')]));
+  const cards = enabled ? comments.map(comment => commentCard(comment)) :
+    sampleReviews.map(comment => commentCard(comment, true));
+  publishedComments.replaceChildren(...(cards.length ? cards : [element('p', 'هنوز دیدگاهی منتشر نشده است.')]));
 }).catch(() => {
   publishedComments.textContent = 'بارگیری دیدگاه‌ها ممکن نشد.';
   commentNotice.textContent = 'برای ارسال دیدگاه، صفحه را دوباره بارگیری کنید.';
