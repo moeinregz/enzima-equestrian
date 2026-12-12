@@ -47,28 +47,31 @@ function commentCard({ name, text, createdAt }) {
   const row = element('article', '', 'public-comment');
   const date = element('time', commentDate.format(new Date(createdAt)));
   date.dateTime = createdAt;
-  row.append(element('strong', name), date, element('p', text));
+  row.append(element('strong', name), element('span', 'خرید تأییدشده', 'verified-purchase'), date, element('p', text));
   return row;
 }
 
 storyDialog.querySelector('.close').addEventListener('click', () => storyDialog.close());
 const submitComment = commentForm.querySelector('button');
+let reviewOrder;
 commentForm.addEventListener('submit', async event => {
   event.preventDefault();
-  if (submitComment.disabled) return;
+  if (submitComment.disabled || !reviewOrder) return;
   submitComment.disabled = true;
   commentNotice.textContent = 'در حال ارسال دیدگاه…';
   try {
     await request('comments', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(Object.fromEntries(new FormData(commentForm)))
+      body: JSON.stringify({ ...Object.fromEntries(new FormData(commentForm)), order: reviewOrder })
     });
     commentForm.reset();
+    commentForm.hidden = true;
+    reviewOrder = undefined;
     commentNotice.textContent = 'دیدگاه ثبت شد و پس از تأیید نمایش داده می‌شود.';
   } catch (error) {
     commentNotice.textContent = error.message || 'ارسال دیدگاه ممکن نشد.';
   } finally {
-    submitComment.disabled = false;
+    submitComment.disabled = !reviewOrder;
   }
 });
 
@@ -78,9 +81,13 @@ request('journal').then(({ stories }) => {
   journalGrid.replaceChildren(element('p', 'بارگیری مطالب ممکن نشد.', 'empty'));
 });
 
-request('comments').then(({ enabled, comments }) => {
-  submitComment.disabled = !enabled;
-  if (!enabled) commentNotice.textContent = 'ارسال دیدگاه در پیش‌نمایش غیرفعال است.';
+request('comments').then(({ enabled, canReview, order, comments }) => {
+  reviewOrder = canReview ? order : undefined;
+  commentForm.hidden = !reviewOrder;
+  submitComment.disabled = !reviewOrder;
+  commentNotice.textContent = reviewOrder ? 'نظر شما پس از بررسی منتشر می‌شود.' : enabled
+    ? 'با همان مرورگری که خریدتان را انجام دادید، تا ۹۰ روز پس از پرداخت می‌توانید یک نظر برای آن خرید ثبت کنید.'
+    : 'ثبت نظر خریداران در پیش‌نمایش غیرفعال است.';
   publishedComments.replaceChildren(...(comments.length ? comments.map(commentCard) :
     [element('p', 'هنوز دیدگاهی منتشر نشده است.')]));
 }).catch(() => {

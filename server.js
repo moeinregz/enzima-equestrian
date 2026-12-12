@@ -1,5 +1,5 @@
 import express from 'express';
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { ObjectId } from 'mongodb';
 import { categories, demoProducts, escapeHtml, exportProduct, orderInput, partners, productInput, requiredText, RequestError, validSku } from './lib/catalog.js';
@@ -62,20 +62,55 @@ app.get('/api/catalog', async (_req, res) => {
 
 app.get('/api/journal', (_req, res) => res.json({ stories }));
 
-app.get('/api/comments', async (_req, res) => {
-  if (!process.env.MONGODB_URI) return res.json({ enabled: false, comments: [] });
-  const { comments } = await database();
-  const published = await comments.find({ status: 'approved' }, {
-    projection: { _id: 0, name: 1, text: 1, createdAt: 1 }
-  }).sort({ createdAt: -1, _id: -1 }).limit(50).toArray();
-  res.json({ enabled: true, comments: published });
+const reviewCookie = 'enzima_buyer';
+const reviewWindow = 90 * 24 * 60 * 60 * 1000;
+const buyerHash = token => createHash('sha256').update(token).digest('hex');
+const readBuyer = req => req.get('Cookie')?.match(/(?:^|;\s*)enzima_buyer=([a-f0-9]{64})(?=;|$)/)?.[1];
+const sandboxReviews = () => process.env.ZARINPAL_SANDBOX === 'true';
+
+async function reviewableOrder({ orders, comments }, token) {
+  if (!token) return null;
+  return orders.aggregate([
+    { $match: { buyerHash: buyerHash(token), status: 'paid', sandbox: sandboxReviews(),
+      paidAt: { $gte: new Date(Date.now() - reviewWindow) } } },
+    { $sort: { paidAt: -1 } },
+    { $lookup: { from: comments.collectionName, localField: '_id', foreignField: 'orderId', as: 'reviews' } },
+    { $match: { 'reviews.0': { $exists: false } } },
+    { $limit: 1 },
+    { $project: { _id: 1 } }
+  ]).next();
+}
+
+app.get('/api/comments', async (req, res) => {
+  if (!process.env.MONGODB_URI) return res.json({ enabled: false, canReview: false, comments: [] });
+  const db = await database();
+  const [published, order] = await Promise.all([
+    db.comments.find({ status: 'approved', verifiedPurchase: true, sandbox: sandboxReviews() }, {
+      projection: { _id: 0, name: 1, text: 1, createdAt: 1 }
+    }).sort({ createdAt: -1, _id: -1 }).limit(50).toArray(),
+    reviewableOrder(db, readBuyer(req))
+  ]);
+  res.json({ enabled: true, canReview: Boolean(order), order: order?._id, comments: published });
 });
 
 app.post('/api/comments', async (req, res) => {
+  const token = readBuyer(req);
+  if (!token) throw new RequestError(403, 'ثبت نظر برای خریداران تأییدشده امکان‌پذیر است.');
+  const id = req.body?.order;
+  if (typeof id !== 'string' || !/^[a-f0-9]{24}$/.test(id)) throw new RequestError(400, 'سفارش نامعتبر است.');
   const name = requiredText(req.body?.name, 2, 60);
   const text = requiredText(req.body?.text, 5, 1200);
-  const { comments } = await database();
-  await comments.insertOne({ name, text, status: 'pending', createdAt: new Date() });
+  const { orders, comments } = await database();
+  const order = await orders.findOne({ _id: new ObjectId(id), buyerHash: buyerHash(token), status: 'paid',
+    sandbox: sandboxReviews(), paidAt: { $gte: new Date(Date.now() - reviewWindow) } }, { projection: { _id: 1 } });
+  if (!order) throw new RequestError(403, 'سفارش پرداخت‌شده‌ای برای ثبت این نظر یافت نشد.');
+  try {
+    await comments.insertOne({ orderId: order._id, verifiedPurchase: true, sandbox: sandboxReviews(),
+      name, text, status: 'pending', createdAt: new Date() });
+  } catch (error) {
+    if (error.code === 11000) throw new RequestError(409, 'برای این خرید قبلاً نظر ثبت شده است.');
+    throw error;
+  }
   res.status(201).json({ pending: true });
 });
 
@@ -83,7 +118,7 @@ app.get('/api/admin/comments', admin, async (req, res) => {
   const status = req.query.status ?? 'pending';
   if (!['pending', 'approved', 'rejected'].includes(status)) throw new RequestError(400, 'وضعیت دیدگاه نامعتبر است.');
   const { comments } = await database();
-  res.json(await comments.find({ status }).sort({ createdAt: -1, _id: -1 }).limit(50).toArray());
+  res.json(await comments.find({ status, verifiedPurchase: true, sandbox: sandboxReviews() }).sort({ createdAt: -1, _id: -1 }).limit(50).toArray());
 });
 
 app.patch('/api/admin/comments/:id', admin, async (req, res) => {
@@ -94,7 +129,7 @@ app.patch('/api/admin/comments/:id', admin, async (req, res) => {
     throw new RequestError(400, 'درخواست بررسی دیدگاه نامعتبر است.');
   }
   const { comments } = await database();
-  const result = await comments.updateOne({ _id: new ObjectId(id), status: previous },
+  const result = await comments.updateOne({ _id: new ObjectId(id), status: previous, verifiedPurchase: true, sandbox: sandboxReviews() },
     { $set: { status, moderatedAt: new Date() } });
   if (!result.matchedCount) throw new RequestError(409, 'دیدگاه تغییر کرده است. فهرست را دوباره بارگیری کنید.');
   res.json({ status });
@@ -122,7 +157,7 @@ app.put('/api/admin/products/:id', admin, async (req, res) => {
 
 app.get('/api/admin/orders', admin, async (_req, res) => {
   const { orders } = await database();
-  res.json(await orders.find({}, { projection: { authority: 0 } }).sort({ createdAt: -1 }).limit(50).toArray());
+  res.json(await orders.find({}, { projection: { authority: 0, buyerHash: 0 } }).sort({ createdAt: -1 }).limit(50).toArray());
 });
 
 app.get('/api/feeds/:partner', async (req, res) => {
@@ -190,7 +225,8 @@ app.post('/api/checkout', async (req, res) => {
   const total = lines.reduce((sum, item) => sum + item.price * item.quantity, config.shipping);
   if (req.body.expectedTotal !== total) throw new RequestError(409, 'مبلغ سفارش تغییر کرده است. صفحه را دوباره بارگیری کنید.');
   const id = new ObjectId();
-  await db.orders.insertOne({ _id: id, items: lines, customer, total, shipping: config.shipping, status: 'initiating', createdAt: new Date() });
+  const buyer = readBuyer(req) || randomBytes(32).toString('hex');
+  await db.orders.insertOne({ _id: id, buyerHash: buyerHash(buyer), items: lines, customer, total, shipping: config.shipping, status: 'initiating', createdAt: new Date() });
   try {
     const result = await gateway(config, 'request', {
       amount: total * 10, currency: 'IRR', description: 'سفارش انسیما ' + id,
@@ -200,6 +236,9 @@ app.post('/api/checkout', async (req, res) => {
       throw new RequestError(502, 'درگاه پرداخت لینک معتبر برنگرداند.');
     }
     await db.orders.updateOne({ _id: id, status: 'initiating' }, { $set: { authority: result.authority, status: 'pending', sandbox: config.sandbox } });
+    res.cookie(reviewCookie, buyer, {
+      httpOnly: true, secure: new URL(site).protocol === 'https:', sameSite: 'lax', path: '/api', maxAge: reviewWindow
+    });
     res.json({ redirect: config.payHost + '/pg/StartPay/' + result.authority, order: String(id) });
   } catch (error) {
     await db.orders.updateOne({ _id: id, status: 'initiating' }, { $set: { status: 'initiation_failed' } });
