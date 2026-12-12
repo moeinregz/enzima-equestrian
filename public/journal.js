@@ -99,9 +99,12 @@ request('comments').then(({ enabled, canReview, order, comments }) => {
   commentNotice.textContent = reviewOrder ? 'نظر شما پس از بررسی منتشر می‌شود.' : enabled
     ? 'با همان مرورگری که خریدتان را انجام دادید، تا ۹۰ روز پس از پرداخت می‌توانید یک نظر برای آن خرید ثبت کنید.'
     : 'ثبت نظر خریداران در پیش‌نمایش غیرفعال است.';
-  const cards = enabled ? comments.map(comment => commentCard(comment)) :
+  const hasPublished = comments.length > 0;
+  document.querySelector('#published-comments-title').textContent =
+    hasPublished ? 'دیدگاه‌های منتشرشده' : 'نمونه نظرها';
+  const cards = hasPublished ? comments.map(comment => commentCard(comment)) :
     sampleReviews.map(comment => commentCard(comment, true));
-  publishedComments.replaceChildren(...(cards.length ? cards : [element('p', 'هنوز دیدگاهی منتشر نشده است.')]));
+  publishedComments.replaceChildren(...cards);
 }).catch(() => {
   publishedComments.textContent = 'بارگیری دیدگاه‌ها ممکن نشد.';
   commentNotice.textContent = 'برای ارسال دیدگاه، صفحه را دوباره بارگیری کنید.';
