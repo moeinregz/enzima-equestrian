@@ -27,3 +27,26 @@ button:disabled{opacity:.55;cursor:default}
 .admin #login{max-width:440px}.admin-row,.admin-order{padding:10px 0;border-bottom:1px solid #d5e5db}
 .admin-row span,.admin-order p{overflow-wrap:anywhere}.admin-row button{flex:none}
 @media(max-width:650px){.admin-columns{grid-template-columns:1fr}.admin-heading h1{font-size:23px}}
+.journal{padding-block:52px 60px;scroll-margin-top:16px}
+.journal-card{display:flex;flex-direction:column;border:1px solid #d5e5db;overflow:hidden;background:white}
+.journal-card>img{display:block;width:100%;aspect-ratio:1.75;object-fit:cover;background:var(--green-wash)}
+.journal-card:first-child>img{object-position:center 37%}
+.journal-copy{padding:18px;display:grid;align-content:start;grid-template-rows:auto auto 1fr auto;gap:8px;flex:1}
+.journal-copy h3{font-size:19px;color:var(--forest)}
+.journal-copy p,#story-body p{color:var(--muted);line-height:1.9}
+.journal-type{justify-self:start;color:var(--forest);background:var(--green-wash);padding:3px 9px;font-size:12px}
+.journal-open{justify-self:start;border:0;background:transparent;color:var(--red);font-weight:750;padding:8px 0 0}
+#journal-dialog{width:min(670px,calc(100% - 28px))}
+#story-image{width:100%;max-height:225px;object-fit:cover;display:block;margin-bottom:16px}
+#story-body p+p{margin-top:10px}
+.comments-section{background:var(--green-wash);padding-block:52px 60px;scroll-margin-top:16px}
+.comments-layout{display:grid;grid-template-columns:1fr 1.15fr;align-items:start;gap:20px;max-width:980px;margin-inline:auto}
+.comments-panel{padding:20px;border:1px solid #d5e5db;background:#fff;min-width:0}
+.comments-panel h3{color:var(--forest);font-size:18px;margin-bottom:12px}
+.public-comment{border-top:1px solid #d5e5db;padding:12px 0;overflow-wrap:anywhere}
+.public-comment p{color:var(--muted);line-height:1.9}
+.public-comment time{display:block;color:var(--muted);font-size:12px}
+.public-comment p,#moderation-list p{white-space:pre-wrap}
+#comment-notice{margin-top:9px;color:var(--forest);font-size:14px}
+.moderation-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+@media(max-width:650px){.journal,.comments-section{padding-block:34px}.comments-layout{grid-template-columns:1fr;gap:12px}.header nav{flex-wrap:wrap;justify-content:center;column-gap:12px;row-gap:2px;padding-block:8px}}

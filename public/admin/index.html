@@ -44,6 +44,15 @@
           <a id="feed-link" href="/api/feeds/torob" target="_blank" rel="noopener">مشاهدهٔ خروجی JSON</a>
         </form>
       </section>
+      <section class="admin-card">
+        <h2>دیدگاه‌های فروشگاه</h2>
+        <div class="stack-form"><label>وضعیت دیدگاه<select id="moderation-filter">
+          <option value="pending">در انتظار بررسی</option>
+          <option value="approved">منتشرشده</option>
+          <option value="rejected">ردشده</option>
+        </select></label></div>
+        <div id="moderation-list"></div>
+      </section>
       <section class="admin-card"><h2>آخرین سفارش‌ها</h2><div id="orders"></div></section>
     </div>
   </div>

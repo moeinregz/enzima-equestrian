@@ -1,0 +1,89 @@
+const journalGrid = document.querySelector('#journal-grid');
+const storyDialog = document.querySelector('#journal-dialog');
+const commentForm = document.querySelector('#comment-form');
+const commentNotice = document.querySelector('#comment-notice');
+const publishedComments = document.querySelector('#published-comments');
+const commentDate = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' });
+
+function element(tag, value, className) {
+  const node = document.createElement(tag);
+  if (value) node.textContent = value;
+  if (className) node.className = className;
+  return node;
+}
+
+async function request(path, options) {
+  const response = await fetch('/api/' + path, options);
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error);
+  return result;
+}
+
+function openStory(story) {
+  document.querySelector('#story-title').textContent = story.title;
+  document.querySelector('#story-image').src = story.image;
+  document.querySelector('#story-body').replaceChildren(...story.paragraphs.map(text => element('p', text)));
+  storyDialog.showModal();
+}
+
+function storyCard(story) {
+  const card = element('article', '', 'journal-card');
+  const image = element('img');
+  image.src = story.image;
+  image.alt = '';
+  image.loading = 'lazy';
+  const content = element('div', '', 'journal-copy');
+  const button = element('button', 'مطالعهٔ مطلب ←', 'journal-open');
+  button.type = 'button';
+  button.setAttribute('aria-label', 'مطالعهٔ مطلب، ' + story.title);
+  button.addEventListener('click', () => openStory(story));
+  content.append(element('span', story.type, 'journal-type'),
+    element('h3', story.title), element('p', story.summary), button);
+  card.append(image, content);
+  return card;
+}
+
+function commentCard({ name, text, createdAt }) {
+  const row = element('article', '', 'public-comment');
+  const date = element('time', commentDate.format(new Date(createdAt)));
+  date.dateTime = createdAt;
+  row.append(element('strong', name), date, element('p', text));
+  return row;
+}
+
+storyDialog.querySelector('.close').addEventListener('click', () => storyDialog.close());
+const submitComment = commentForm.querySelector('button');
+commentForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (submitComment.disabled) return;
+  submitComment.disabled = true;
+  commentNotice.textContent = 'در حال ارسال دیدگاه…';
+  try {
+    await request('comments', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(commentForm)))
+    });
+    commentForm.reset();
+    commentNotice.textContent = 'دیدگاه ثبت شد و پس از تأیید نمایش داده می‌شود.';
+  } catch (error) {
+    commentNotice.textContent = error.message || 'ارسال دیدگاه ممکن نشد.';
+  } finally {
+    submitComment.disabled = false;
+  }
+});
+
+request('journal').then(({ stories }) => {
+  journalGrid.replaceChildren(...stories.map(storyCard));
+}).catch(() => {
+  journalGrid.replaceChildren(element('p', 'بارگیری مطالب ممکن نشد.', 'empty'));
+});
+
+request('comments').then(({ enabled, comments }) => {
+  submitComment.disabled = !enabled;
+  if (!enabled) commentNotice.textContent = 'ارسال دیدگاه در پیش‌نمایش غیرفعال است.';
+  publishedComments.replaceChildren(...(comments.length ? comments.map(commentCard) :
+    [element('p', 'هنوز دیدگاهی منتشر نشده است.')]));
+}).catch(() => {
+  publishedComments.textContent = 'بارگیری دیدگاه‌ها ممکن نشد.';
+  commentNotice.textContent = 'برای ارسال دیدگاه، صفحه را دوباره بارگیری کنید.';
+});

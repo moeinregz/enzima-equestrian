@@ -2,7 +2,8 @@ import express from 'express';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { ObjectId } from 'mongodb';
-import { categories, demoProducts, escapeHtml, exportProduct, orderInput, partners, productInput, RequestError, validSku } from './lib/catalog.js';
+import { categories, demoProducts, escapeHtml, exportProduct, orderInput, partners, productInput, requiredText, RequestError, validSku } from './lib/catalog.js';
+import { stories } from './lib/journal.js';
 import { database } from './lib/database.js';
 import { gateway, markPaid, paymentConfig } from './lib/payment.js';
 
@@ -57,6 +58,46 @@ app.get('/api/catalog', async (_req, res) => {
     products: demo ? demoProducts : await listProducts({ active: true }),
     demo, checkout: Boolean(payment), shipping: payment?.shipping ?? null
   });
+});
+
+app.get('/api/journal', (_req, res) => res.json({ stories }));
+
+app.get('/api/comments', async (_req, res) => {
+  if (!process.env.MONGODB_URI) return res.json({ enabled: false, comments: [] });
+  const { comments } = await database();
+  const published = await comments.find({ status: 'approved' }, {
+    projection: { _id: 0, name: 1, text: 1, createdAt: 1 }
+  }).sort({ createdAt: -1, _id: -1 }).limit(50).toArray();
+  res.json({ enabled: true, comments: published });
+});
+
+app.post('/api/comments', async (req, res) => {
+  const name = requiredText(req.body?.name, 2, 60);
+  const text = requiredText(req.body?.text, 5, 1200);
+  const { comments } = await database();
+  await comments.insertOne({ name, text, status: 'pending', createdAt: new Date() });
+  res.status(201).json({ pending: true });
+});
+
+app.get('/api/admin/comments', admin, async (req, res) => {
+  const status = req.query.status ?? 'pending';
+  if (!['pending', 'approved', 'rejected'].includes(status)) throw new RequestError(400, 'وضعیت دیدگاه نامعتبر است.');
+  const { comments } = await database();
+  res.json(await comments.find({ status }).sort({ createdAt: -1, _id: -1 }).limit(50).toArray());
+});
+
+app.patch('/api/admin/comments/:id', admin, async (req, res) => {
+  const { id } = req.params;
+  const { status, previous } = req.body ?? {};
+  if (!/^[a-f0-9]{24}$/.test(id) || !['approved', 'rejected'].includes(status) ||
+    !['pending', 'approved', 'rejected'].includes(previous)) {
+    throw new RequestError(400, 'درخواست بررسی دیدگاه نامعتبر است.');
+  }
+  const { comments } = await database();
+  const result = await comments.updateOne({ _id: new ObjectId(id), status: previous },
+    { $set: { status, moderatedAt: new Date() } });
+  if (!result.matchedCount) throw new RequestError(409, 'دیدگاه تغییر کرده است. فهرست را دوباره بارگیری کنید.');
+  res.json({ status });
 });
 
 app.get('/api/admin/products', admin, async (_req, res) => res.json(await listProducts()));

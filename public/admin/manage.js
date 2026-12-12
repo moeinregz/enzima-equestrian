@@ -3,6 +3,8 @@ const dashboard = document.querySelector('#dashboard');
 const editor = document.querySelector('#product-form');
 const channel = document.querySelector('#channel-form');
 const notice = document.querySelector('#notice');
+const moderationFilter = document.querySelector('#moderation-filter');
+const moderationList = document.querySelector('#moderation-list');
 const prices = new Intl.NumberFormat('fa-IR');
 const orderStatuses = {
   initiating: 'در حال ایجاد پرداخت', initiation_failed: 'خطا در شروع پرداخت',
@@ -84,8 +86,54 @@ function renderOrders(orders) {
   }
 }
 
+let moderationLoad = 0;
+async function loadComments() {
+  const request = ++moderationLoad;
+  const status = moderationFilter.value;
+  moderationList.textContent = 'در حال بارگیری دیدگاه‌ها…';
+  let comments;
+  try {
+    comments = await api('comments?status=' + status);
+  } catch (error) {
+    if (request === moderationLoad) moderationList.textContent = error.message;
+    return;
+  }
+  if (request !== moderationLoad) return;
+  moderationList.replaceChildren();
+  if (!comments.length) moderationList.textContent = 'دیدگاهی در این وضعیت وجود ندارد.';
+  for (const comment of comments) {
+    const row = document.createElement('article');
+    row.className = 'admin-order';
+    const name = document.createElement('strong');
+    name.textContent = comment.name;
+    const text = document.createElement('p');
+    text.textContent = comment.text;
+    const actions = document.createElement('div');
+    actions.className = 'moderation-actions';
+    for (const [status, label] of [['approved', 'تأیید و انتشار'], ['rejected', 'رد دیدگاه']]) {
+      if (status === comment.status) continue;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'add';
+      button.textContent = label;
+      button.addEventListener('click', () => void withButton(button, async () => {
+        await api('comments/' + comment._id, {
+          method: 'PATCH', body: JSON.stringify({ status, previous: comment.status })
+        });
+        await loadComments();
+        setNotice(status === 'approved' ? 'دیدگاه منتشر شد.' : 'دیدگاه رد شد.');
+      }));
+      actions.append(button);
+    }
+    row.append(name, text, actions);
+    moderationList.append(row);
+  }
+}
+
+moderationFilter.addEventListener('change', () => void loadComments());
+
 async function refresh() {
-  const [products, orders] = await Promise.all([api('products'), api('orders')]);
+  const [products, orders] = await Promise.all([api('products'), api('orders'), loadComments()]);
   renderProducts(products);
   renderOrders(orders);
 }
