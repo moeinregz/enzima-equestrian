@@ -204,7 +204,7 @@ app.get('/product/:id', async (req, res) => {
       availability: 'https://schema.org/' + (exported.available ? 'InStock' : 'OutOfStock') }
   }).replace(/</g, '\\u003c');
   res.type('html').send(`<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>${name} | انسیما</title><link rel="canonical" href="${escapeHtml(exported.url)}"><link rel="stylesheet" href="/style.css">
+    <title>${name} | انسینا</title><link rel="canonical" href="${escapeHtml(exported.url)}"><link rel="stylesheet" href="/style.css">
     <script type="application/ld+json">${structured}</script><main class="wrap catalog"><article class="product detail-page"><img src="${image}" alt="${name}">
     <div class="product-copy"><h1>${name}</h1><p>${detail}</p><p class="price">${product.price.toLocaleString('fa-IR')} تومان</p>
     <p>${exported.available ? 'موجود' : 'ناموجود'}</p><a class="primary" href="/?product=${product.id}#products">مشاهده در فروشگاه</a></div></article></main></html>`);
@@ -229,7 +229,7 @@ app.post('/api/checkout', async (req, res) => {
   await db.orders.insertOne({ _id: id, buyerHash: buyerHash(buyer), items: lines, customer, total, shipping: config.shipping, status: 'initiating', createdAt: new Date() });
   try {
     const result = await gateway(config, 'request', {
-      amount: total * 10, currency: 'IRR', description: 'سفارش انسیما ' + id,
+      amount: total * 10, currency: 'IRR', description: 'سفارش انسینا ' + id,
       callback_url: site + '/api/payment/callback?order=' + id
     });
     if (result.code !== 100 || !/^[a-zA-Z0-9]{10,100}$/.test(result.authority || '')) {
