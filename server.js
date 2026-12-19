@@ -2,7 +2,8 @@ import express from 'express';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { ObjectId } from 'mongodb';
-import { categories, demoProducts, escapeHtml, exportProduct, orderInput, partners, productInput, requiredText, RequestError, validSku } from './lib/catalog.js';
+import { demoProducts, escapeHtml, exportProduct, orderInput, partners, productInput, requiredText, RequestError, validSku } from './lib/catalog.js';
+import { taxonomy } from './public/taxonomy.js';
 import { stories } from './lib/journal.js';
 import { database } from './lib/database.js';
 import { gateway, markPaid, paymentConfig } from './lib/payment.js';
@@ -199,7 +200,7 @@ app.get('/product/:id', async (req, res) => {
   const image = escapeHtml(exported.image_url);
   const structured = JSON.stringify({
     '@context': 'https://schema.org', '@type': 'Product', sku: product.id, name: product.name,
-    description: product.detail, image: exported.image_url, category: categories[product.category],
+    description: product.detail, image: exported.image_url, category: exported.category,
     offers: { '@type': 'Offer', priceCurrency: 'IRR', price: exported.price, url: exported.url,
       availability: 'https://schema.org/' + (exported.available ? 'InStock' : 'OutOfStock') }
   }).replace(/</g, '\\u003c');
@@ -270,6 +271,11 @@ app.get('/api/payment/callback', async (req, res) => {
   if (![100, 101].includes(result.code)) return res.redirect(303, '/?payment=invalid');
   await markPaid(db, record, result.ref_id == null ? null : String(result.ref_id));
   res.redirect(303, '/?payment=paid&order=' + order);
+});
+
+app.get('/category/:category', (req, res, next) => {
+  if (!Object.hasOwn(taxonomy, req.params.category)) return next();
+  res.sendFile(fileURLToPath(new URL('./public/index.html', import.meta.url)));
 });
 
 app.use(express.static(fileURLToPath(new URL('./public/', import.meta.url))));

@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>مدیریت فروشگاه | انسینا</title>
-<link rel="stylesheet" href="/style.css"><script src="/admin/manage.js" defer></script>
+<link rel="stylesheet" href="/style.css"><script src="/admin/manage.js" type="module"></script>
 </head>
 <body>
 <div class="topline">مدیریت فروشگاه انسینا</div>
@@ -25,7 +25,8 @@
         <label>شناسهٔ کالا (SKU)<input name="id" required maxlength="60" pattern="[a-z0-9][a-z0-9_\-]{0,59}" dir="ltr"></label>
         <label>نام محصول<input name="name" required minlength="2" maxlength="140"></label>
         <label>توضیحات<textarea name="detail" required minlength="2" maxlength="3000" rows="3"></textarea></label>
-        <label>دسته<select name="category"><option value="rider">برای سوارکار</option><option value="horse">برای اسب</option><option value="care">داروهای اسب</option></select></label>
+        <label>دسته<select name="category" required></select></label>
+        <label id="subcategory-field">زیرگروه<select name="subcategory"></select></label>
         <label>قیمت به تومان<input name="price" type="number" min="100" max="100000000000" required></label>
         <label>موجودی<input name="stock" type="number" min="0" max="1000000" required></label>
         <label>نشانی تصویر HTTPS<input name="image" maxlength="1500" dir="ltr" placeholder="https://…" required></label>

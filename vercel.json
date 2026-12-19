@@ -1,6 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [{ "source": "/admin", "destination": "/admin/index.html" }],
+  "rewrites": [
+    { "source": "/admin", "destination": "/admin/index.html" },
+    { "source": "/category/:category(rider|horse|care|saddles|pets)", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/admin/:path*",

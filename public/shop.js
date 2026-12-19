@@ -1,4 +1,4 @@
-const labels = { rider: 'برای سوارکار', horse: 'برای اسب', care: 'داروهای اسب' };
+import { taxonomy, productPlacement } from '/taxonomy.js';
 let products = [];
 let catalog = { demo: false, checkout: false, shipping: null };
 const escape = value => String(value).replace(/[&<>"']/g, symbol =>
@@ -6,7 +6,15 @@ const escape = value => String(value).replace(/[&<>"']/g, symbol =>
 const number = new Intl.NumberFormat('fa-IR');
 const money = (value) => number.format(value) + ' تومان';
 const grid = document.querySelector('#product-grid');
-const filters = [...document.querySelectorAll('[data-filter]')];
+const petGrid = document.querySelector('#pet-product-grid');
+const routeCategory = location.pathname.match(/^\/category\/([a-z]+)\/?$/)?.[1];
+const category = Object.hasOwn(taxonomy, routeCategory) ? routeCategory : null;
+if (category) {
+  document.querySelectorAll('[data-home-section]').forEach(section => section.hidden = true);
+  document.querySelector('#catalog-title').textContent = taxonomy[category].title;
+  document.querySelector('.category-back').hidden = false;
+  document.title = taxonomy[category].title + ' | انسینا';
+}
 const searchDialog = document.querySelector('#search-dialog');
 const cartDialog = document.querySelector('#cart-dialog');
 const query = document.querySelector('#query');
@@ -14,22 +22,59 @@ const status = document.querySelector('#status');
 const target = document.querySelector('#products');
 const cart = Object.create(null);
 let toastTimeout;
-function showCatalog(category = 'all', search = '', sku = '') {
-  filters.forEach((button) => {
-    button.setAttribute('aria-pressed', String(!search && button.dataset.filter === category));
-  });
-  const normalize = (value) => value.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/‌/g, ' ');
-  const matches = products.filter((product) =>
-    (!sku || product.id === sku) &&
-    (category === 'all' || product.category === category) &&
-    normalize(product.name + ' ' + product.detail + ' ' + labels[product.category]).includes(normalize(search))
-  );
-  grid.innerHTML = matches.map(({ id, category, name, detail, price, image, stock }) => `
+function productCard({ id, category, subcategory, name, detail, price, image, stock }) {
+  const section = taxonomy[category];
+  const label = section?.groups[subcategory] ?? section?.title ?? '';
+  return `
     <article class="product"><img loading="lazy" src="${escape(image)}" alt="${escape(name)}">
-      <div class="product-copy"><small>${labels[category]}</small><h3>${catalog.demo ? escape(name) : `<a href="/product/${id}">${escape(name)}</a>`}</h3><p>${escape(detail)}</p>
+      <div class="product-copy"><small>${escape(label)}</small><h3>${catalog.demo ? escape(name) : `<a href="/product/${id}">${escape(name)}</a>`}</h3><p>${escape(detail)}</p>
       <div class="product-bottom"><span class="price">${money(price)}</span><button class="add" data-add="${id}" ${stock ? '' : 'disabled'}>${stock ? 'افزودن به سبد' : catalog.demo ? 'محصول نمونه' : 'ناموجود'}</button></div>
       </div>
-    </article>`).join('') || '<p class="empty">محصولی پیدا نشد. دستهٔ دیگری را انتخاب کنید یا دوباره جست‌وجو کنید.</p>';
+    </article>`;
+}
+
+function productSlider(title, matches, id) {
+  return `<section class="product-slider" aria-labelledby="${id}-heading">
+    <div class="slider-header">
+      <h3 id="${id}-heading">${escape(title)}</h3>
+      ${matches.length > 1 ? `<div class="slider-actions">
+        <button type="button" class="add" data-slide="-1" aria-controls="${id}" aria-label="محصول قبلی در ${escape(title)}">→</button>
+        <button type="button" class="add" data-slide="1" aria-controls="${id}" aria-label="محصول بعدی در ${escape(title)}">←</button>
+      </div>` : ''}
+    </div>
+    ${matches.length ? `<div class="slider-track" id="${id}" tabindex="0">${matches.map(productCard).join('')}</div>` :
+      '<p class="slider-empty">هنوز محصولی در این زیرگروه ثبت نشده است.</p>'}
+  </section>`;
+}
+
+const normalize = value => value.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/‌/g, ' ');
+
+function showCatalog(search = '', sku = '') {
+  const matches = products.filter(product =>
+    (!sku || product.id === sku) &&
+    (category ? product.category === category : Boolean(search || sku) || product.category !== 'pets') &&
+    normalize([product.name, product.detail, taxonomy[product.category]?.title,
+      taxonomy[product.category]?.groups[product.subcategory]].join(' ')).includes(normalize(search))
+  );
+  const noMatches = '<p class="empty">محصولی پیدا نشد.</p>';
+  const groups = category ? Object.entries(taxonomy[category].groups) : [];
+  const grouped = groups.length > 0 && !search;
+  grid.classList.toggle('category-products', grouped);
+  if (!grouped) {
+    grid.innerHTML = matches.map(productCard).join('') || (category === 'pets' && !search ?
+      '<p class="empty">محصولات پت‌شاپ به‌زودی اضافه می‌شوند.</p>' : noMatches);
+    return;
+  }
+  grid.innerHTML = groups.map(([id, title]) =>
+    productSlider(title, matches.filter(product => product.subcategory === id), 'slider-' + id)
+  ).join('');
+  const other = matches.filter(product => !Object.hasOwn(taxonomy[category].groups, product.subcategory));
+  if (other.length) grid.insertAdjacentHTML('beforeend', productSlider('سایر محصولات این دسته', other, 'slider-other'));
+}
+
+function showPets() {
+  const pets = products.filter(product => product.category === 'pets');
+  if (pets.length) petGrid.innerHTML = pets.map(productCard).join('');
 }
 function updateCart() {
   const items = products.filter(({ id }) => cart[id]);
@@ -68,10 +113,6 @@ function changeQuantity(id, amount) {
   }
   return true;
 }
-document.querySelectorAll('[data-category]').forEach((link) => {
-  link.addEventListener('click', () => showCatalog(link.dataset.category));
-});
-filters.forEach((button) => button.addEventListener('click', () => showCatalog(button.dataset.filter)));
 document.querySelector('#search-open').addEventListener('click', () => searchDialog.showModal());
 document.querySelector('#cart-open').addEventListener('click', () => cartDialog.showModal());
 for (const dialog of [searchDialog, cartDialog]) {
@@ -79,11 +120,21 @@ for (const dialog of [searchDialog, cartDialog]) {
 }
 document.querySelector('#search-form').addEventListener('submit', (event) => {
   event.preventDefault();
-  showCatalog('all', query.value.trim());
+  showCatalog(query.value.trim());
   searchDialog.close();
   target.scrollIntoView();
 });
-grid.addEventListener('click', (event) => {
+grid.addEventListener('click', event => {
+  const arrow = event.target.closest('[data-slide]');
+  if (!arrow) return;
+  const track = document.getElementById(arrow.getAttribute('aria-controls'));
+  const stride = track.firstElementChild.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap);
+  const direction = getComputedStyle(track).direction === 'rtl' ? -1 : 1;
+  track.scrollBy({ left: direction * Number(arrow.dataset.slide) * stride,
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+});
+
+function addProduct(event) {
   const button = event.target.closest('[data-add]');
   if (!button) return;
   if (!changeQuantity(button.dataset.add, 1)) return;
@@ -91,7 +142,9 @@ grid.addEventListener('click', (event) => {
   status.classList.add('show');
   clearTimeout(toastTimeout);
   toastTimeout = setTimeout(() => status.classList.remove('show'), 2200);
-});
+}
+grid.addEventListener('click', addProduct);
+petGrid.addEventListener('click', addProduct);
 cartDialog.addEventListener('click', (event) => {
   const button = event.target.closest('[data-qty]');
   if (!button) return;
@@ -132,7 +185,7 @@ async function loadCatalog() {
     const response = await fetch('/api/catalog');
     if (!response.ok) throw new Error();
     catalog = await response.json();
-    products = catalog.products;
+    products = catalog.products.map(product => ({ ...product, ...productPlacement(product) }));
     const params = new URLSearchParams(location.search);
     let payment = params.get('payment');
     const order = params.get('order');
@@ -163,7 +216,8 @@ async function loadCatalog() {
       banner.textContent = Object.hasOwn(messages, payment) ? messages[payment] : messages.invalid;
       banner.hidden = false;
     }
-    showCatalog('all', '', params.get('product') || '');
+    showCatalog('', params.get('product') || '');
+    if (!category) showPets();
     updateCart();
   } catch {
     grid.innerHTML = '<p class="empty">دریافت محصولات ممکن نشد. صفحه را دوباره بارگیری کنید.</p>';

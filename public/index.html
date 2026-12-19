@@ -4,45 +4,55 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#a2182d">
+<link rel="icon" href="/assets/enzina-logo.webp" type="image/webp">
 <title>انسینا | فروشگاه سوارکاری</title>
-<link rel="stylesheet" href="style.css">
-<script src="shop.js" defer></script>
-<script src="journal.js?v=2" defer></script>
+<link rel="stylesheet" href="/style.css?v=3">
+<script src="/shop.js?v=3" type="module"></script>
+<script src="/journal.js?v=2" defer></script>
 </head>
 <body>
 <div class="topline">فروشگاه تخصصی لوازم سوارکاری و مراقبت از اسب</div>
 <header class="wrap header">
-<a class="brand" href="#" aria-label="انسینا، خانه"><span class="crest" aria-hidden="true">♞</span><span><b>انسینا</b><small>ENZINA EQUESTRIAN</small><span class="brand-colors" aria-hidden="true"></span></span></a>
-<nav aria-label="منوی اصلی"><a href="#" class="home">خانه</a><a href="#products" data-category="rider">برای سوارکار</a><a href="#products" data-category="horse">برای اسب</a><a href="#products" data-category="care">داروهای اسب</a><a href="#journal">اخبار و رویدادها</a><a href="#comments">نظر خریداران</a></nav>
+<a class="brand" href="/" aria-label="انسینا، خانه"><img class="brand-logo" src="/assets/enzina-logo.webp" alt="لوگوی انسینا" width="64" height="64"><span><b>انسینا</b><small>ENZINA EQUESTRIAN</small></span></a>
+<nav aria-label="منوی اصلی">
+  <a href="/" class="home">خانه</a><a href="/#categories">دسته‌بندی‌ها</a><a href="/#journal">اخبار و رویدادها</a><a href="/#comments">نظر خریداران</a><a href="/#about">درباره ما</a><a href="/#contact">تماس با ما</a>
+</nav>
 <div class="actions"><button id="search-open" class="icon" aria-label="جست‌وجو"><i class="search-icon"></i></button><button id="cart-open" class="icon" aria-label="سبد خرید"><i class="bag-icon"></i><span id="cart-count">۰</span></button></div>
 </header>
 <main>
 <p id="payment-result" class="wrap payment-result" role="status" hidden></p>
-<section class="hero" aria-labelledby="hero-title">
-<div class="wrap hero-inner"><div class="hero-copy"><div class="eyebrow"><span class="brand-colors" aria-hidden="true"></span>فروشگاه سوارکاری انسینا</div><h1 id="hero-title">برای عشقِ<br> <em>سوارکاری</em></h1><p>از زین و یراق تا پوشاک سوارکار و مراقبت از اسب،<br>هر آنچه برای همراهی در مسیر سوارکاری نیاز دارید.</p><a class="primary" href="#categories">مشاهدهٔ مجموعه‌ها <span aria-hidden="true">←</span></a></div></div>
-<div class="hero-caption" dir="ltr">THE EQUESTRIAN COLLECTION</div>
+<section class="hero hero-feature" aria-labelledby="hero-title" data-home-section>
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <h1 id="hero-title">همه چیز برای<br><em>اسب و سوارکار</em></h1>
+      <p>از برترین برند های روز اروپا</p>
+      <a class="primary" href="#categories">مشاهدهٔ دسته‌بندی‌ها <span aria-hidden="true">←</span></a>
+    </div>
+    <img class="hero-photo" src="/assets/enzina-hero.webp" alt="سوارکار با کلاه آبی در کنار اسب" width="738" height="738" fetchpriority="high">
+  </div>
 </section>
-<section class="wrap categories" id="categories">
-<div class="section-head"><div class="section-mark"><span></span>مجموعه‌های انسینا<span></span></div><h2>دنیای سوارکاری</h2></div>
-<div class="columns">
-<a class="category rider" href="#products" data-category="rider"><div><h3>برای سوارکار</h3><p>پوشاک و تجهیزات سوارکاری</p></div><span class="arrow" aria-hidden="true">←</span></a>
-<a class="category horse" href="#products" data-category="horse"><div><h3>برای اسب</h3><p>زین، یراق و لوازم نگهداری</p></div><span class="arrow" aria-hidden="true">←</span></a>
-<a class="category care" href="#products" data-category="care"><div><h3>داروهای اسب</h3><p>سلامت، مراقبت و مکمل‌ها</p></div><span class="arrow" aria-hidden="true">←</span></a>
-</div>
+<section class="wrap categories" id="categories" data-home-section>
+  <div class="section-head"><div class="section-mark"><span></span>مجموعه‌های انسینا<span></span></div><h2>دسته‌بندی محصولات</h2></div>
+  <div class="columns category-grid">
+    <a class="category rider" href="/category/rider"><div><h3>برای سوارکار</h3><p>پوشاک و تجهیزات سوارکاری</p></div><span class="arrow" aria-hidden="true">←</span></a>
+    <a class="category horse" href="/category/horse"><div><h3>برای اسب</h3><p>تجهیزات و لوازم نگهداری</p></div><span class="arrow" aria-hidden="true">←</span></a>
+    <a class="category care" href="/category/care"><div><h3>داروها و مکمل‌ها</h3><p>مراقبت و تغذیهٔ اسب</p></div><span class="arrow" aria-hidden="true">←</span></a>
+    <a class="category saddles" href="/category/saddles"><div><h3>زین‌ها <span lang="en" dir="ltr">Saddles</span></h3><p>زین نو، کارکرده و لوازم نگهداری</p></div><span class="arrow" aria-hidden="true">←</span></a>
+  </div>
 </section>
 <section class="catalog" id="products"><div class="wrap">
-<div class="section-head"><div class="section-mark"><span></span>فروشگاه انسینا<span></span></div><h2>محصولات فروشگاه</h2></div>
-<div class="filters" aria-label="دسته‌بندی محصولات"><button data-filter="all">همهٔ محصولات</button><button data-filter="rider">برای سوارکار</button><button data-filter="horse">برای اسب</button><button data-filter="care">داروهای اسب</button></div>
+<div class="section-head"><div class="section-mark"><span></span>فروشگاه انسینا<span></span></div><h2 id="catalog-title">محصولات فروشگاه</h2></div>
+<a class="category-back" href="/#categories" hidden>↗ بازگشت به دسته‌بندی‌ها</a>
 <div class="columns product-grid" id="product-grid"></div>
 </div></section>
-<section class="wrap journal" id="journal" aria-labelledby="journal-title">
+<section class="wrap journal" id="journal" data-home-section aria-labelledby="journal-title">
   <div class="section-head">
     <div class="section-mark"><span></span>مجلهٔ انسینا<span></span></div>
     <h2 id="journal-title">اخبار و رویدادها</h2>
   </div>
   <div class="columns" id="journal-grid"><p class="empty">در حال بارگیری مطالب…</p></div>
 </section>
-<section class="comments-section" id="comments" aria-labelledby="comments-title">
+<section class="comments-section" id="comments" data-home-section aria-labelledby="comments-title">
   <div class="wrap">
     <div class="section-head">
       <div class="section-mark"><span></span>جامعهٔ سوارکاری انسینا<span></span></div>
@@ -65,8 +75,25 @@
     </div>
   </div>
 </section>
+<div class="wrap store-information" data-home-section>
+  <section id="about" aria-labelledby="about-title">
+    <h2 id="about-title">درباره ما</h2>
+    <p>انسینا فروشگاه تخصصی لوازم سوارکاری در تهران است. در مجموعهٔ ما می‌توانید پوشاک و تجهیزات سوارکار، وسایل اسب، زین و لوازم مراقبت را از برندهای روز اروپا پیدا کنید.</p>
+  </section>
+  <section id="contact" aria-labelledby="contact-title">
+    <h2 id="contact-title">تماس با ما</h2>
+    <p>برای پرسش دربارهٔ محصولات یا سفارش، از طریق اینستاگرام با انسینا در ارتباط باشید.</p>
+    <a class="add" href="https://www.instagram.com/enzina_shop_ramin/" target="_blank" rel="noopener noreferrer" dir="ltr">@enzina_shop_ramin</a>
+  </section>
+</div>
+<section class="pet-section" id="pet-shop" data-home-section aria-labelledby="pet-title">
+  <div class="wrap">
+    <div class="pet-header"><h2 id="pet-title">محصولات پت‌شاپ</h2><a class="add" href="/category/pets">مشاهدهٔ پت‌شاپ ←</a></div>
+    <div id="pet-product-grid" class="columns product-grid"><p class="empty">محصولات پت‌شاپ به‌زودی اضافه می‌شوند.</p></div>
+  </div>
+</section>
 </main>
-<footer><div class="wrap footer"><a class="brand" href="#"><span class="crest" aria-hidden="true">♞</span><span><b>انسینا</b><small>ENZINA EQUESTRIAN</small><span class="brand-colors" aria-hidden="true"></span></span></a><p>فروشگاه تخصصی لوازم سوارکاری و مراقبت از اسب</p><a href="#">بازگشت به بالا ↑</a></div></footer>
+<footer><div class="wrap footer"><a class="brand" href="/"><img class="brand-logo" src="/assets/enzina-logo.webp" alt="" width="50" height="50"><span><b>انسینا</b><small>ENZINA EQUESTRIAN</small><span class="brand-colors" aria-hidden="true"></span></span></a><p>فروشگاه تخصصی لوازم سوارکاری و مراقبت از اسب</p><a href="#">بازگشت به بالا ↑</a></div></footer>
 <dialog id="search-dialog"><div class="dialog-head"><h2>جست‌وجوی محصولات</h2><button class="close" aria-label="بستن">×</button></div><form id="search-form"><label for="query">نام محصول</label><div class="search-form"><input id="query" type="search" placeholder="مثلاً زین یا کلاه"><button class="primary">جست‌وجو</button></div></form></dialog>
 <dialog id="cart-dialog"><div class="dialog-head"><h2>سبد خرید</h2><button class="close" aria-label="بستن">×</button></div><div id="cart-content"><p>در حال بارگیری سبد خرید…</p></div></dialog>
 <dialog id="journal-dialog" aria-labelledby="story-title">

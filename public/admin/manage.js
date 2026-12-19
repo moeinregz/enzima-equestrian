@@ -1,3 +1,5 @@
+import { taxonomy, productPlacement } from '/taxonomy.js';
+
 const login = document.querySelector('#login');
 const dashboard = document.querySelector('#dashboard');
 const editor = document.querySelector('#product-form');
@@ -12,6 +14,22 @@ const orderStatuses = {
 };
 let token = '';
 let selected;
+
+const categoryField = editor.elements.namedItem('category');
+const subcategoryField = editor.elements.namedItem('subcategory');
+for (const [key, { title }] of Object.entries(taxonomy)) categoryField.add(new Option(title, key));
+
+function updateSubcategories(selected = '') {
+  const groups = Object.entries(taxonomy[categoryField.value].groups);
+  subcategoryField.replaceChildren(new Option('انتخاب زیرگروه', ''));
+  for (const [id, title] of groups) subcategoryField.add(new Option(title, id));
+  subcategoryField.value = selected || '';
+  subcategoryField.required = groups.length > 0;
+  subcategoryField.disabled = !groups.length;
+  document.querySelector('#subcategory-field').hidden = !groups.length;
+}
+categoryField.addEventListener('change', () => updateSubcategories());
+updateSubcategories();
 
 function setNotice(text) {
   notice.hidden = !text;
@@ -46,9 +64,12 @@ function renderProducts(products) {
     edit.textContent = 'ویرایش';
     edit.addEventListener('click', () => {
       selected = product;
-      for (const field of ['id', 'name', 'detail', 'category', 'price', 'stock', 'image']) {
+      for (const field of ['id', 'name', 'detail', 'price', 'stock', 'image']) {
         editor.elements.namedItem(field).value = product[field];
       }
+      const placement = productPlacement(product);
+      categoryField.value = placement.category;
+      updateSubcategories(placement.subcategory);
       editor.elements.namedItem('id').readOnly = true;
       editor.elements.namedItem('active').checked = product.active;
       document.querySelector('#editor-title').textContent = 'ویرایش محصول';
@@ -159,6 +180,7 @@ login.addEventListener('submit', event => {
 
 editor.addEventListener('reset', () => {
   selected = undefined;
+  queueMicrotask(() => updateSubcategories());
   editor.elements.namedItem('id').readOnly = false;
   document.querySelector('#editor-title').textContent = 'افزودن محصول';
 });

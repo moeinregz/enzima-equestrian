@@ -52,3 +52,58 @@ button:disabled{opacity:.55;cursor:default}
 @media(max-width:650px){.journal,.comments-section{padding-block:34px}.comments-layout{grid-template-columns:1fr;gap:12px}.header nav{flex-wrap:wrap;justify-content:center;column-gap:12px;row-gap:2px;padding-block:8px}}
 .verified-purchase,.sample-review{display:inline-block;margin-inline-start:8px;padding:2px 8px;background:var(--green-wash);color:var(--forest);font-size:11px;font-weight:700}
 .sample-review{background:#f9eee9;color:var(--wine)}
+
+.brand-logo{display:block;width:60px;height:60px;object-fit:contain;border-radius:50%;background:#fff}
+.footer .brand-logo{width:48px;height:48px}
+.header nav{gap:clamp(10px,2vw,24px)}
+.hero.hero-feature{background:var(--forest);min-height:0}
+.hero-feature:before{display:none}
+.hero-feature .hero-inner{display:grid;grid-template-columns:1fr 1.08fr;align-items:stretch;min-height:0}
+.hero-feature .hero-copy{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(28px,5vw,74px) 0}
+.hero-feature h1{font-size:clamp(36px,5.2vw,76px);margin:0 0 16px}
+.hero-feature h1 em{color:#fff}
+.hero-feature p{color:#e4f0e7;font-size:clamp(15px,2vw,20px)}
+.hero-photo{display:block;width:100%;height:auto;max-height:620px;object-fit:cover;align-self:stretch}
+.category-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.category-grid .category{min-height:248px}
+.category.rider{background-image:url('/assets/enzina-rider.webp');background-position:center 36%}
+.category.saddles{background-image:url('/assets/saddle.webp')}
+.category h3 [lang=en]{display:block;font:600 11px/1.5 Georgia,serif;letter-spacing:.08em;text-align:right}
+.category-back{display:block;width:max-content;margin:0 auto 24px;color:var(--forest)}
+.category-products{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.product-slider{padding:18px;border:1px solid #d5e5db;background:#fff}
+.slider-header,.pet-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.slider-header{margin-bottom:12px;color:var(--forest)}
+.slider-actions{display:flex;gap:5px}
+.slider-track{display:grid;grid-auto-flow:column;grid-auto-columns:max(190px,29%);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:3px 3px 10px}
+.slider-track .product{scroll-snap-align:start}
+.slider-track .product h3{font-size:16px}
+.slider-empty{color:var(--muted);font-size:14px}
+.store-information{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding-block:54px}
+.store-information section{padding:22px;border:1px solid #d5e5db;scroll-margin-top:16px}
+.store-information h2,.pet-header h2{color:var(--forest)}
+.store-information p{color:var(--muted);line-height:2;margin:8px 0}
+.store-information a{display:inline-block}
+.pet-section{padding:30px 0 44px;background:var(--green-wash);scroll-margin-top:16px}
+.pet-header{margin-bottom:18px}
+@media(max-width:900px){.category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:740px){
+  .header{grid-template-columns:1fr 1fr;padding-top:12px;gap:0}
+  .header nav{grid-column:1/-1;flex-wrap:wrap;justify-content:center;column-gap:12px;row-gap:2px;min-height:51px;padding-block:8px}
+  .header nav a{font-size:12px}
+  .actions{grid-column:2;grid-row:1}
+}
+@media(max-width:650px){
+  .brand-logo{width:49px;height:49px}
+  .hero-feature .hero-inner{grid-template-columns:1fr}
+  .hero-photo{aspect-ratio:1;max-height:none}
+  .hero-feature .hero-copy{padding:32px 0}
+  .category-grid .category{min-height:188px;padding:12px}
+  .category-grid h3{font-size:17px}
+  .category-grid p{font-size:11px}
+  .category-grid .arrow{width:26px;height:26px}
+  .store-information{grid-template-columns:1fr;padding-block:34px}
+  .pet-header h2{font-size:20px}
+  .slider-track{grid-auto-columns:max(165px,75%)}
+  .slider-track .product img{height:auto}
+}
