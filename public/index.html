@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#a2182d">
 <link rel="icon" href="/assets/enzina-logo.webp" type="image/webp">
 <title>انسینا | فروشگاه سوارکاری</title>
-<link rel="stylesheet" href="/style.css?v=3">
+<link rel="stylesheet" href="/style.css?v=4">
 <script src="/shop.js?v=3" type="module"></script>
-<script src="/journal.js?v=2" defer></script>
+<script src="/journal.js?v=3" defer></script>
 </head>
 <body>
 <div class="topline">فروشگاه تخصصی لوازم سوارکاری و مراقبت از اسب</div>
@@ -22,13 +22,13 @@
 <main>
 <p id="payment-result" class="wrap payment-result" role="status" hidden></p>
 <section class="hero hero-feature" aria-labelledby="hero-title" data-home-section>
+    <img class="hero-photo" src="/assets/enzina-hero.webp" alt="سوارکار با کلاه آبی در کنار اسب" width="738" height="738" fetchpriority="high">
   <div class="wrap hero-inner">
     <div class="hero-copy">
       <h1 id="hero-title">همه چیز برای<br><em>اسب و سوارکار</em></h1>
       <p>از برترین برند های روز اروپا</p>
       <a class="primary" href="#categories">مشاهدهٔ دسته‌بندی‌ها <span aria-hidden="true">←</span></a>
     </div>
-    <img class="hero-photo" src="/assets/enzina-hero.webp" alt="سوارکار با کلاه آبی در کنار اسب" width="738" height="738" fetchpriority="high">
   </div>
 </section>
 <section class="wrap categories" id="categories" data-home-section>
@@ -59,31 +59,42 @@
       <h2 id="comments-title">نظر خریداران</h2>
     </div>
     <div class="comments-layout">
-      <section class="comments-panel" aria-labelledby="comment-form-title">
-        <h3 id="comment-form-title">تجربهٔ خریدتان را بنویسید</h3>
+      <section class="comments-panel reviews-panel" aria-labelledby="published-comments-title">
+        <h3 id="published-comments-title">دیدگاه‌های منتشرشده</h3>
+        <div id="published-comments"><p>در حال بارگیری دیدگاه‌ها…</p></div>
+      </section>
+      <section class="comments-panel review-composer" aria-labelledby="comment-form-title">
+        <div>
+          <h3 id="comment-form-title">تجربهٔ خریدتان را بنویسید</h3>
+          <p id="comment-notice" role="status">در حال بررسی امکان ثبت نظر…</p>
+        </div>
         <form class="stack-form" id="comment-form" method="post" hidden>
           <label>نام نمایشی<input name="name" required minlength="2" maxlength="60" autocomplete="nickname"></label>
           <label>دیدگاه شما<textarea name="text" required minlength="5" maxlength="1200" rows="3"></textarea></label>
           <button class="primary" disabled>ارسال دیدگاه</button>
         </form>
-        <p id="comment-notice" role="status">در حال بررسی امکان ثبت نظر…</p>
-      </section>
-      <section class="comments-panel" aria-labelledby="published-comments-title">
-        <h3 id="published-comments-title">دیدگاه‌های منتشرشده</h3>
-        <div id="published-comments"><p>در حال بارگیری دیدگاه‌ها…</p></div>
       </section>
     </div>
   </div>
 </section>
 <div class="wrap store-information" data-home-section>
-  <section id="about" aria-labelledby="about-title">
-    <h2 id="about-title">درباره ما</h2>
-    <p>انسینا فروشگاه تخصصی لوازم سوارکاری در تهران است. در مجموعهٔ ما می‌توانید پوشاک و تجهیزات سوارکار، وسایل اسب، زین و لوازم مراقبت را از برندهای روز اروپا پیدا کنید.</p>
+  <section class="about-story" id="about" aria-labelledby="about-title">
+    <img class="about-photo" src="/assets/enzina-rider.webp" alt="پوشاک و چکمهٔ سوارکاری در فروشگاه انسینا" width="721" height="722" loading="lazy">
+    <div class="about-copy">
+      <h2 id="about-title">درباره ما</h2>
+      <p class="about-lead">انسینا، فروشگاه تخصصی سوارکاری در تهران</p>
+      <p>از پوشاک و تجهیزات سوارکار تا زین، یراق و لوازم مراقبت از اسب، مجموعهٔ انسینا از برندهای روز اروپا انتخاب شده است.</p>
+      <a class="about-link" href="#categories">دیدن مجموعه‌ها <span aria-hidden="true">←</span></a>
+    </div>
   </section>
-  <section id="contact" aria-labelledby="contact-title">
-    <h2 id="contact-title">تماس با ما</h2>
-    <p>برای پرسش دربارهٔ محصولات یا سفارش، از طریق اینستاگرام با انسینا در ارتباط باشید.</p>
-    <a class="add" href="https://www.instagram.com/enzina_shop_ramin/" target="_blank" rel="noopener noreferrer" dir="ltr">@enzina_shop_ramin</a>
+  <section class="contact-card" id="contact" aria-labelledby="contact-title">
+    <div>
+      <h2 id="contact-title">تماس با ما</h2>
+      <p>برای پرسش دربارهٔ انتخاب محصول یا پیگیری سفارش، در اینستاگرام به انسینا پیام بدهید.</p>
+    </div>
+    <a class="contact-link" href="https://www.instagram.com/enzina_shop_ramin/" target="_blank" rel="noopener noreferrer">
+      <span>پیام در اینستاگرام<b dir="ltr">@enzina_shop_ramin</b></span><span class="contact-arrow" aria-hidden="true">↗</span>
+    </a>
   </section>
 </div>
 <section class="pet-section" id="pet-shop" data-home-section aria-labelledby="pet-title">

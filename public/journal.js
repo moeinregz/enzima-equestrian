@@ -51,14 +51,18 @@ const sampleReviews = [
 
 function commentCard({ name, text, createdAt }, sample = false) {
   const row = element('article', '', 'public-comment');
-  row.append(element('strong', name),
+  const quote = element('blockquote', text);
+  const mark = element('span', '«', 'quote-mark');
+  mark.setAttribute('aria-hidden', 'true');
+  const meta = element('div', '', 'review-meta');
+  meta.append(element('strong', name),
     element('span', sample ? 'نظر نمونه' : 'خرید تأییدشده', sample ? 'sample-review' : 'verified-purchase'));
   if (!sample) {
     const date = element('time', commentDate.format(new Date(createdAt)));
     date.dateTime = createdAt;
-    row.append(date);
+    meta.append(date);
   }
-  row.append(element('p', text));
+  row.append(mark, quote, meta);
   return row;
 }
 
